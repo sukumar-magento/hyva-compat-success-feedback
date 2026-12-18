@@ -1,0 +1,178 @@
+<?php
+/**
+ * Copyright © Mage2Expert. All rights reserved.
+ *
+ * Hyvä version of Mage2Expert_SuccessFeedback::feedback/form.phtml: same markup and behaviour, with the
+ * form key from Hyvä and the inline script registered for Hyvä's Content Security Policy.
+ */
+declare(strict_types=1);
+
+use Hyva\Theme\ViewModel\HyvaCsp;
+use Mage2Expert\SuccessFeedback\Block\Feedback\Form;
+use Magento\Framework\Escaper;
+
+/**
+ * @var Form $block
+ * @var Escaper $escaper
+ * @var HyvaCsp $hyvaCsp
+ */
+
+$order = $block->getOrder();
+?>
+<?php if ($block->isEnabled() && $order && !$block->hasSubmittedFeedback()): ?>
+<div class="successfeedback-form" id="successfeedback-form-wrapper">
+    <div class="successfeedback-form__inner" id="successfeedback-form-inner">
+        <div class="successfeedback-form__icon" aria-hidden="true">&#9733;</div>
+
+        <?php if ($block->getFormTitle()): ?>
+            <h2 class="successfeedback-form__title"><?= $escaper->escapeHtml($block->getFormTitle()) ?></h2>
+        <?php endif; ?>
+        <?php if ($block->getFormDescription()): ?>
+            <p class="successfeedback-form__description"><?= $escaper->escapeHtml($block->getFormDescription()) ?></p>
+        <?php endif; ?>
+
+        <div class="successfeedback-form__message" id="successfeedback-form-message" role="alert"></div>
+
+        <form id="successfeedback-form">
+            <input type="hidden" name="form_key" class="successfeedback-form-key" value=""/>
+            <input type="hidden" name="rating" id="successfeedback-rating-input" value="0"/>
+
+            <div class="successfeedback-form__stars" id="successfeedback-stars" role="radiogroup"
+                 aria-label="<?= $escaper->escapeHtmlAttr(__('Star rating')) ?>">
+                <?php for ($i = 1; $i <= 5; $i++): ?>
+                    <button type="button" class="successfeedback-star" data-value="<?= (int)$i ?>"
+                            aria-label="<?= $escaper->escapeHtmlAttr(__('%1 star', $i)) ?>">&#9733;</button>
+                <?php endfor; ?>
+            </div>
+            <div class="successfeedback-form__rating-label" id="successfeedback-rating-label">&nbsp;</div>
+
+            <div class="field">
+                <label for="successfeedback-comment">
+                    <?= $escaper->escapeHtml(__('Tell us more (optional)')) ?>
+                    <?= $block->isCommentRequired() ? ' *' : '' ?>
+                </label>
+                <textarea id="successfeedback-comment" name="comment" rows="4"
+                          placeholder="<?= $escaper->escapeHtmlAttr(__('What did you like? What could be better?')) ?>"
+                          <?= $block->isCommentRequired() ? ' required="required"' : '' ?>></textarea>
+            </div>
+
+            <div class="actions-toolbar">
+                <button type="submit" id="successfeedback-submit"
+                        class="action primary btn btn-primary successfeedback-form__submit">
+                    <span class="successfeedback-form__spinner" id="successfeedback-submit-spinner"
+                          aria-hidden="true"></span>
+                    <span id="successfeedback-submit-text"><?= $escaper->escapeHtml(__('Submit Feedback')) ?></span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+<script>
+    (function () {
+        function getCookie(name) {
+            var match = document.cookie.match(new RegExp('(^|;\\s*)' + name + '=([^;]*)'));
+            return match ? decodeURIComponent(match[2]) : '';
+        }
+
+        var wrapper = document.getElementById('successfeedback-form-inner');
+        var form = document.getElementById('successfeedback-form');
+        if (!form) {
+            return;
+        }
+        var stars = form.querySelectorAll('.successfeedback-star');
+        var ratingInput = document.getElementById('successfeedback-rating-input');
+        var ratingLabel = document.getElementById('successfeedback-rating-label');
+        var messageBox = document.getElementById('successfeedback-form-message');
+        var formKeyInput = form.querySelector('.successfeedback-form-key');
+        var ratingLabels = {
+            1: '<?= $escaper->escapeJs(__('Poor')) ?>',
+            2: '<?= $escaper->escapeJs(__('Fair')) ?>',
+            3: '<?= $escaper->escapeJs(__('Good')) ?>',
+            4: '<?= $escaper->escapeJs(__('Very Good')) ?>',
+            5: '<?= $escaper->escapeJs(__('Excellent')) ?>'
+        };
+
+        function paintStars(value, className) {
+            stars.forEach(function (star) {
+                var starValue = parseInt(star.getAttribute('data-value'), 10);
+                star.classList.toggle(className, starValue <= value);
+            });
+        }
+
+        function setRating(value) {
+            ratingInput.value = value;
+            paintStars(value, 'is-active');
+            ratingLabel.textContent = ratingLabels[value] || '';
+        }
+
+        stars.forEach(function (star) {
+            var starValue = parseInt(star.getAttribute('data-value'), 10);
+            star.addEventListener('click', function () {
+                setRating(starValue);
+            });
+            star.addEventListener('mouseenter', function () {
+                paintStars(starValue, 'is-hover');
+            });
+            star.addEventListener('mouseleave', function () {
+                paintStars(0, 'is-hover');
+            });
+        });
+
+        function showMessage(text, type) {
+            messageBox.textContent = text;
+            messageBox.className = 'successfeedback-form__message ' + type;
+        }
+
+        var submitButton = document.getElementById('successfeedback-submit');
+        var submitText = document.getElementById('successfeedback-submit-text');
+        var originalSubmitText = submitText.textContent;
+
+        function setLoading(isLoading) {
+            submitButton.disabled = isLoading;
+            submitButton.classList.toggle('is-loading', isLoading);
+            submitText.textContent = isLoading
+                ? '<?= $escaper->escapeJs(__('Submitting...')) ?>'
+                : originalSubmitText;
+        }
+
+        form.addEventListener('submit', function (event) {
+            event.preventDefault();
+            formKeyInput.value = (window.hyva && hyva.getFormKey()) || getCookie('form_key');
+
+            if (parseInt(ratingInput.value, 10) < 1) {
+                showMessage('<?= $escaper->escapeJs(__('Please select a rating.')) ?>', 'error');
+                return;
+            }
+
+            setLoading(true);
+
+            fetch('<?= $escaper->escapeUrl($block->getSaveUrl()) ?>', {
+                method: 'POST',
+                body: new FormData(form),
+                credentials: 'same-origin',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+                .then(function (response) { return response.json(); })
+                .then(function (data) {
+                    if (data.success) {
+                        var thankYou = document.createElement('span');
+                        thankYou.className = 'successfeedback-form__thankyou';
+                        thankYou.textContent = data.message;
+                        wrapper.replaceChildren(thankYou);
+                    } else {
+                        setLoading(false);
+                        showMessage(data.message, 'error');
+                    }
+                })
+                .catch(function () {
+                    setLoading(false);
+                    showMessage(
+                        '<?= $escaper->escapeJs(__('Unable to submit your feedback. Please try again.')) ?>',
+                        'error'
+                    );
+                });
+        });
+    })();
+</script>
+    <?php $hyvaCsp->registerInlineScript() ?>
+<?php endif; ?>

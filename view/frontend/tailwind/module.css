@@ -1,0 +1,178 @@
+/**
+ * Copyright © Mage2Expert. All rights reserved.
+ *
+ * Mage2Expert Order Success Page Feedback Form on Hyvä: the base module's Luma stylesheet, compiled to CSS.
+ */
+.successfeedback-form {
+  margin: 30px 0;
+}
+.successfeedback-form__inner {
+  position: relative;
+  background: #fff;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+  padding: 40px 32px 32px;
+  text-align: center;
+  transition: box-shadow 0.2s ease;
+}
+.successfeedback-form__inner:hover {
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.09);
+}
+.successfeedback-form__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  margin: -68px auto 12px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ff8a3d, #ff5501);
+  color: #fff;
+  font-size: 26px;
+  line-height: 1;
+  box-shadow: 0 4px 10px rgba(255, 85, 1, 0.35);
+}
+.successfeedback-form__title {
+  margin: 0 0 8px;
+  font-size: 22px;
+  font-weight: 600;
+  color: #303030;
+}
+.successfeedback-form__description {
+  margin: 0 0 20px;
+  color: #6d6d6d;
+  font-size: 14px;
+}
+.successfeedback-form__message {
+  display: none;
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border-radius: 5px;
+  font-size: 14px;
+  text-align: left;
+}
+.successfeedback-form__message.success {
+  display: block;
+  background: #e9f7ec;
+  color: #256029;
+  border: 1px solid #bfe8c6;
+}
+.successfeedback-form__message.error {
+  display: block;
+  background: #fdecea;
+  color: #b1362f;
+  border: 1px solid #f6c6c2;
+}
+.successfeedback-form__stars {
+  margin: 4px 0 4px;
+}
+.successfeedback-star {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 32px;
+  line-height: 1;
+  color: #dcdcdc;
+  padding: 0;
+  vertical-align: middle;
+  transition: color 0.12s ease, text-shadow 0.12s ease;
+}
+.successfeedback-star:focus {
+  outline: none;
+}
+.successfeedback-star.is-hover,
+.successfeedback-star.is-active {
+  color: #ff5501;
+  text-shadow: 0 0 6px rgba(255, 85, 1, 0.35);
+}
+.successfeedback-form__rating-label {
+  min-height: 20px;
+  margin-bottom: 18px;
+  font-size: 13px;
+  color: #ff5501;
+  font-weight: 600;
+}
+.successfeedback-form .field {
+  text-align: left;
+  margin-bottom: 20px;
+}
+.successfeedback-form .field label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #303030;
+}
+.successfeedback-form textarea {
+  width: 100%;
+  border: 1px solid #d6d6d6;
+  border-radius: 5px;
+  padding: 10px 12px;
+  font-size: 14px;
+  font-family: inherit;
+  resize: vertical;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  box-sizing: border-box;
+}
+.successfeedback-form textarea:focus {
+  border-color: #ff5501;
+  box-shadow: 0 0 0 3px rgba(255, 85, 1, 0.12);
+  outline: none;
+}
+.successfeedback-form .actions-toolbar {
+  margin: 0;
+}
+.successfeedback-form__submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 200px;
+  padding: 12px 28px;
+  border-radius: 25px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  border: none;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.successfeedback-form__submit:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+}
+.successfeedback-form__submit:disabled {
+  opacity: 0.8;
+  cursor: default;
+}
+.successfeedback-form__spinner {
+  display: none;
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: successfeedback-spin 0.6s linear infinite;
+}
+.successfeedback-form__submit.is-loading .successfeedback-form__spinner {
+  display: inline-block;
+}
+@keyframes successfeedback-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.successfeedback-form__thankyou {
+  display: block;
+  padding: 36px 24px;
+  text-align: center;
+  border: 1px solid #bfe8c6;
+  background: #e9f7ec;
+  border-radius: 8px;
+  color: #256029;
+  font-size: 16px;
+}
